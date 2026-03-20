@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router";
 import { CheckCircle, ArrowRight, Download, RefreshCw } from "lucide-react";
 import { getTransactionDetails } from "../../../../api/payment";
 

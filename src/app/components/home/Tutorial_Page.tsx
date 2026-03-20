@@ -772,6 +772,9 @@ export default function TutorialPage() {
       setGlobalIdx(i => i + 1)
     }
   }, [canNext])
+  useEffect(() => {
+  window.scrollTo(0, 0);
+}, []);
 
   const handleStepClick = (idx: number) => {
     setIsUserNavigation(true)

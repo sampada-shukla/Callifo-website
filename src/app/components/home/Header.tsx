@@ -195,7 +195,7 @@ export function Header() {
     try {
       setIsCheckingLicense(true);
       const response = await fetch(
-        `https://lisence-system-.onrender.com/api/external/actve-license/${email}?productId=6958ee26be14694144dfb879`,
+        `https://lisence-system.onrender.com/api/external/actve-license/${email}?productId=6958ee26be14694144dfb879`,
         { headers: { "x-api-key": "my-secret-key-123" } },
       );
       if (response.ok) {
@@ -241,10 +241,12 @@ export function Header() {
     window.addEventListener("storage", checkUser);
     window.addEventListener("userLoggedIn", checkUser);
     window.addEventListener("userLoginStatusChanged", checkUser);
+    window.addEventListener("licenseActivated", checkUser);
     return () => {
       window.removeEventListener("storage", checkUser);
       window.removeEventListener("userLoggedIn", checkUser);
       window.removeEventListener("userLoginStatusChanged", checkUser);
+      window.removeEventListener("licenseActivated", checkUser);
     };
   }, []);
 
@@ -373,14 +375,18 @@ export function Header() {
                         </div>
                       </div>
 
-                      <button onClick={handleDashboardClick} className="w-full px-4 py-2.5 text-left text-xs font-medium text-cyan-700 hover:bg-gray-50 flex items-center gap-2 transition-colors">
-                        <LayoutDashboard className="w-3.5 h-3.5" />
-                        Dashboard
-                      </button>
-                      <button onClick={handleTutorialsClick} className="w-full px-4 py-2.5 text-left text-xs font-medium text-cyan-700 hover:bg-gray-50 flex items-center gap-2 transition-colors">
-                        <BookOpen className="w-3.5 h-3.5" />
-                        Watch Tutorials
-                      </button>
+                    {hasActiveLicense && (
+  <>
+    <button onClick={handleDashboardClick} className="w-full px-4 py-2.5 text-left text-xs font-medium text-cyan-700 hover:bg-gray-50 flex items-center gap-2 transition-colors">
+      <LayoutDashboard className="w-3.5 h-3.5" />
+      Dashboard
+    </button>
+    <button onClick={handleTutorialsClick} className="w-full px-4 py-2.5 text-left text-xs font-medium text-cyan-700 hover:bg-gray-50 flex items-center gap-2 transition-colors">
+      <BookOpen className="w-3.5 h-3.5" />
+      Watch Tutorials
+    </button>
+  </>
+)}
 
                       <button onClick={handleSignOut} className="w-full px-4 py-2.5 text-left text-xs font-medium text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors">
                         <LogOut className="w-3.5 h-3.5" />
@@ -434,14 +440,18 @@ export function Header() {
                       </div>
                     </div>
 
-                    <Button variant="outline" size="sm" className="w-full gap-1.5 text-xs border-cyan-600 text-cyan-700 hover:bg-cyan-50" onClick={handleDashboardClick}>
-                      <LayoutDashboard className="w-3 h-3" />
-                      Dashboard
-                    </Button>
-                    <Button variant="outline" size="sm" className="w-full gap-1.5 text-xs border-cyan-600 text-cyan-700 hover:bg-cyan-50" onClick={handleTutorialsClick}>
-                      <BookOpen className="w-3 h-3" />
-                      Watch Tutorials
-                    </Button>
+                    {hasActiveLicense && (
+  <>
+    <button onClick={handleDashboardClick} className="w-full px-4 py-2.5 text-left text-xs font-medium text-cyan-700 hover:bg-gray-50 flex items-center gap-2 transition-colors">
+      <LayoutDashboard className="w-3.5 h-3.5" />
+      Dashboard
+    </button>
+    <button onClick={handleTutorialsClick} className="w-full px-4 py-2.5 text-left text-xs font-medium text-cyan-700 hover:bg-gray-50 flex items-center gap-2 transition-colors">
+      <BookOpen className="w-3.5 h-3.5" />
+      Watch Tutorials
+    </button>
+  </>
+)}
 
                     <Button size="sm" className="w-full text-xs bg-red-500 hover:bg-red-600" onClick={handleSignOut}>
                       <LogOut className="w-3 h-3 mr-1.5" />

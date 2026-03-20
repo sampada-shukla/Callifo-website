@@ -51,7 +51,51 @@ const monthsMap: Record<BillingPeriod, number> = {
 
 export function PricingSection({ onNavigateToContact }: { onNavigateToContact?: () => void }) {
   const navigate = useNavigate();
-  const isLoggedIn = Boolean(localStorage.getItem("user"));
+
+  // ── FIX 1: Reactive isLoggedIn — never stale ──────────────────────────────
+  const [isLoggedIn, setIsLoggedIn] = useState(Boolean(localStorage.getItem("user")));
+
+  useEffect(() => {
+    const sync = () => setIsLoggedIn(Boolean(localStorage.getItem("user")));
+
+    window.addEventListener("userLoggedIn", sync);
+    window.addEventListener("userLoggedOut", sync);
+    window.addEventListener("userLoginStatusChanged", sync);
+    window.addEventListener("storage", sync);
+
+    return () => {
+      window.removeEventListener("userLoggedIn", sync);
+      window.removeEventListener("userLoggedOut", sync);
+      window.removeEventListener("userLoginStatusChanged", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+  // ─────────────────────────────────────────────────────────────────────────
+
+  // ── FIX 2: After login, redirect to pending plan if one exists ────────────
+  useEffect(() => {
+    const handlePostLogin = () => {
+      const pending = sessionStorage.getItem("pendingPlan");
+      if (!pending) return;
+
+      try {
+        const { planId, cycle } = JSON.parse(pending);
+        sessionStorage.removeItem("pendingPlan");
+        navigate(`/checkout?plan=${planId}&cycle=${cycle}`);
+      } catch {
+        sessionStorage.removeItem("pendingPlan");
+      }
+    };
+
+    window.addEventListener("userLoggedIn", handlePostLogin);
+    window.addEventListener("userLoginStatusChanged", handlePostLogin);
+
+    return () => {
+      window.removeEventListener("userLoggedIn", handlePostLogin);
+      window.removeEventListener("userLoginStatusChanged", handlePostLogin);
+    };
+  }, [navigate]);
+  // ─────────────────────────────────────────────────────────────────────────
 
   const [billing, setBilling]           = useState<BillingPeriod>("monthly");
   const [pricingPlans, setPricingPlans] = useState<PricingPlan[]>([]);
@@ -71,8 +115,8 @@ export function PricingSection({ onNavigateToContact }: { onNavigateToContact?: 
     return pct > 0 ? `Save ${pct}%` : null;
   };
 
+  // ── FIX 3: handlePlanClick reads fresh isLoggedIn from state ──────────────
   const handlePlanClick = (plan: PricingPlan) => {
-    // ── Not logged in: save intent + open login modal ──
     if (!isLoggedIn) {
       sessionStorage.setItem(
         "pendingPlan",
@@ -86,10 +130,9 @@ export function PricingSection({ onNavigateToContact }: { onNavigateToContact?: 
       return;
     }
 
-    // ── Logged in: go to checkout for both free and paid plans ──
-    // Free plan: CheckoutPage detects price=0, skips payment, shows success modal
     navigate(`/checkout?plan=${plan.id}&cycle=${billingCycleMap[billing]}`);
   };
+  // ─────────────────────────────────────────────────────────────────────────
 
   useEffect(() => {
     const loadPlans = async () => {

@@ -231,8 +231,9 @@ export function Checkout({ isOpen, onClose, selectedPlan }: CheckoutProps) {
 
       if (useFreeTrial || isFreePlan) {
         setShowSuccessModal(true);
-        setTimeout(() => navigate(`/payment-success?free=true&userId=${purchaseRes.userId}`), 2500);
-        return;
+        window.dispatchEvent(new Event("licenseActivated"));
+        window.dispatchEvent(new Event("userLoginStatusChanged"));
+        setTimeout(() => navigate("/"), 2500);
       }
 
       const order = await createOrder({ userId: purchaseRes.userId, licenseId: currentPlan.id, billingCycle: backendCycleMap[billingCycle], amount: Math.round(finalAmountDue * 100) });
@@ -245,10 +246,12 @@ export function Checkout({ isOpen, onClose, selectedPlan }: CheckoutProps) {
         order_id: order.orderId, name: "Callifo",
         prefill: { name: formData.companyName, email: userEmail, contact: formData.phone },
         theme: { color: "#0891b2" },
-        handler: async (response: any) => {
-          await verifyPayment({ transactionId: purchaseRes.transactionId, razorpay_payment_id: response.razorpay_payment_id, razorpay_order_id: response.razorpay_order_id, razorpay_signature: response.razorpay_signature });
-          navigate(`/payment-success?tx=${purchaseRes.transactionId}&userId=${purchaseRes.userId}`);
-        },
+      handler: async (response: any) => {
+  await verifyPayment({ transactionId: purchaseRes.transactionId, razorpay_payment_id: response.razorpay_payment_id, razorpay_order_id: response.razorpay_order_id, razorpay_signature: response.razorpay_signature });
+  window.dispatchEvent(new Event("licenseActivated"));
+  window.dispatchEvent(new Event("userLoginStatusChanged"));
+  navigate(`/payment-success?tx=${purchaseRes.transactionId}&userId=${purchaseRes.userId}`);
+},
       });
       rzp.open();
     } catch (error: any) {
@@ -496,7 +499,7 @@ export function Checkout({ isOpen, onClose, selectedPlan }: CheckoutProps) {
             <p style={{ fontSize: 14, color: '#64748b', lineHeight: 1.65, marginBottom: 8, marginTop: 0 }}>
               Your <strong style={{ color: '#0891b2' }}>{currentPlan.name}</strong> plan is now active. Start exploring Callifo and unlock your team productivity.
             </p>
-            <p style={{ fontSize: 12, color: '#94a3b8', marginTop: 0 }}>Redirecting to dashboard...</p>
+            <p style={{ fontSize: 12, color: '#94a3b8', marginTop: 0 }}>Redirecting to home...</p>
           </div>
         </div>
       )}
